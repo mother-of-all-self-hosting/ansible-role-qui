@@ -65,6 +65,7 @@
               {{ qui_container_network }}
           register: qui_network_deletion_result
           changed_when: qui_container_network in qui_network_deletion_result.stdout
+          failed_when: qui_network_deletion_result.rc != 0 and 'not found' not in qui_network_deletion_result.stderr
 
 - name: Check existence of qui local data path
   ansible.builtin.stat:
