@@ -255,7 +255,7 @@ qui_environment_variables_tz: "Etc/UTC"
 # If you also access qui over plain HTTP (e.g. via `qui_container_http_host_bind_port`), you need to disable it.
 qui_environment_variables_qui_session_cookie_secure: "{{ qui_container_labels_traefik_enabled and qui_container_labels_traefik_tls }}"
 
-qui_arch: amd64
+qui_architecture: amd64
 
 # Additional environment variables.
 #
