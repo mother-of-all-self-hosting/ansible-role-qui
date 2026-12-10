@@ -552,7 +552,7 @@
               under {{ qui_info.json.baseUrl }} and has update checks off, because the role's
               rendered env file reached the process
 
-        # qui timestamps its own log lines in local time. Etc/UTC - the role's
+        # qui timestamps its own log lines in local time. UTC - the role's
         # default, which this scenario deliberately does not use - renders them with a
         # trailing `Z`, so an offset is TZ having reached the process rather than
         # merely the env file. The control logged at DEBUG, so a DEBUG-only line
@@ -579,14 +579,14 @@
               - qui_journal.stdout is search('"time":"[0-9T:-]+\+0[23]:00"')
               - qui_journal.stdout is search('Starting qui')
               - "'Database directory ensured' not in qui_journal.stdout"
-              - qui_environment_variables_tz != 'Etc/UTC'
+              - qui_environment_variables_tz != 'UTC'
             fail_msg: >-
               qui's log lines carry no {{ qui_environment_variables_tz }} offset or still carry
               DEBUG lines, so `qui_environment_variables_tz` or `QUI__LOG_LEVEL` did not reach
               the process
             success_msg: >-
               qui timestamps its log lines with a {{ qui_environment_variables_tz }} offset rather than
-              the trailing Z that the role's default of Etc/UTC would give, and logs no DEBUG lines
+              the trailing Z that the role's default of UTC would give, and logs no DEBUG lines
 
         # ------------------------------------------------------------------
         # A round trip through the API, cross-checked in SQLite

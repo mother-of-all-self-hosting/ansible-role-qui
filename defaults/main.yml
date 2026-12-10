@@ -244,7 +244,7 @@ qui_container_cleanup_command: |
   exit 1
 
 # Specify the timezone
-qui_environment_variables_tz: "Etc/UTC"
+qui_environment_variables_tz: UTC
 
 # Controls the `QUI__SESSION_COOKIE_SECURE` environment variable.
 #

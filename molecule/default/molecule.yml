@@ -77,7 +77,7 @@ provisioner:
         # proxy under its base URL, and only the role's env file sets one.
         qui_path_prefix: /qui
 
-        # Deliberately not the role's default of Etc/UTC. qui timestamps its own
+        # Deliberately not the role's default of UTC. qui timestamps its own
         # log lines in local time, so this becomes an observable difference in the
         # journal rather than a value that merely sits in a file.
         qui_environment_variables_tz: Europe/Sofia
