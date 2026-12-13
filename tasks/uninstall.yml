@@ -33,6 +33,11 @@
         - env
         - labels
 
+    - name: Ensure qui image source files path does not exist
+      ansible.builtin.file:
+        path: "{{ qui_container_image_self_build_src_files_path }}"
+        state: absent
+
     - name: Ensure qui local data path does not exist if empty
       ansible.builtin.command:
         cmd: "rmdir {{ qui_data_path }}"

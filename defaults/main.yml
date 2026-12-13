@@ -19,6 +19,8 @@ qui_data_path: "{{ qui_base_path }}/data"
 # renovate: datasource=docker depName=ghcr.io/autobrr/qui versioning=semver
 qui_version: v1.37.0
 
+qui_architecture: amd64
+
 qui_uid: ""
 qui_gid: ""
 
@@ -34,6 +36,13 @@ qui_container_image_tag: "{{ qui_version }}"
 qui_container_image_registry_prefix: "{{ qui_container_image_registry_prefix_upstream }}"
 qui_container_image_registry_prefix_upstream: "{{ qui_container_image_registry_prefix_upstream_default }}"
 qui_container_image_registry_prefix_upstream_default: ghcr.io/
+
+qui_container_image_self_build: false
+qui_container_image_self_build_name: "autobrr/qui:{{ qui_container_image_self_build_repo_version }}"
+qui_container_image_self_build_repo: "https://github.com/autobrr/qui.git"
+qui_container_image_self_build_repo_version: "{{ qui_version if qui_version != 'latest' else 'main' }}"
+qui_container_image_self_build_src_files_path: "{{ qui_base_path }}/docker-src"
+qui_container_image_self_build_environment_buildplatform: linux/amd64
 
 # The base container network. It will be auto-created by this role if it doesn't exist already.
 qui_container_network: "{{ qui_identifier }}"
@@ -254,8 +263,6 @@ qui_environment_variables_tz: UTC
 # It is enabled by default when qui is served over HTTPS via Traefik.
 # If you also access qui over plain HTTP (e.g. via `qui_container_http_host_bind_port`), you need to disable it.
 qui_environment_variables_qui_session_cookie_secure: "{{ qui_container_labels_traefik_enabled and qui_container_labels_traefik_tls }}"
-
-qui_architecture: amd64
 
 # Additional environment variables.
 #

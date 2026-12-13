@@ -52,7 +52,7 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
       {% for arg in qui_container_extra_arguments %}
       {{ arg }} \
       {% endfor %}
-      {{ qui_container_image }} \
+      {{ qui_container_image_self_build_name if qui_container_image_self_build else qui_container_image }} \
       serve \
       {% for arg in qui_process_extra_arguments %}
       {{ arg }} \
