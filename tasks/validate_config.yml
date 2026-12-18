@@ -23,6 +23,16 @@
     - qui_uid
     - qui_gid
 
+- name: Fail if qui architecture is not supported
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration specifies a CPU architecture (`{{ qui_architecture }}`) which is not currently supported
+      {{- ' for self-building. Set `qui_container_image_self_build: false` to use the official image instead' if qui_architecture == 'arm32' else '' }}.
+  when: >-
+    qui_architecture not in (
+      ['amd64', 'arm64'] + ([] if qui_container_image_self_build | bool else ['arm32'])
+    )
+
 # qui is served under `qui_path_prefix` (it is handed to qui as `QUI__BASE_URL`) whether or not Traefik is in use,
 # so the value is checked here rather than only as part of the Traefik configuration below.
 - name: Fail if qui_path_prefix is not `/` or a path which does not end with a slash
@@ -30,12 +40,6 @@
     msg: >-
       qui_path_prefix (`{{ qui_path_prefix }}`) must either be `/` or start with a slash and not end with one (e.g. `/qui`).
   when: "qui_path_prefix != '/' and (qui_path_prefix[0] != '/' or qui_path_prefix[-1] == '/')"
-
-- name: Fail if qui architecture is not supported
-  ansible.builtin.fail:
-    msg: >-
-      Your configuration specifies a CPU architecture (`{{ qui_architecture }}`) which is not currently supported.
-  when: "qui_architecture not in ['amd64', 'arm32', 'arm64']"
 
 - name: Validate qui Traefik configuration
   when: qui_container_labels_traefik_enabled | bool
