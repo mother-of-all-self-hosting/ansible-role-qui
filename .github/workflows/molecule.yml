@@ -41,15 +41,12 @@ jobs:
 
     strategy:
       matrix:
-        # `default` exercises qui on its own, and `qbittorrent` exercises it
-        # managing a qBittorrent installed by ansible-role-qbittorrent.
-        include:
-          - distro: ubuntu2604
-            scenario: default
-          - distro: ubuntu2604
-            scenario: default-stale-container
-          - distro: ubuntu2604
-            scenario: qbittorrent
+        distro:
+          - ubuntu2604
+        scenario:
+          - default
+          - default-stale-container
+          - qbittorrent
       fail-fast: false
 
     env:
