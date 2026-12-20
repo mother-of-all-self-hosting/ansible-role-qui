@@ -43,7 +43,7 @@ pip3 install -r ./molecule/requirements.txt
 
 ## Scenarios
 
-There are two testing scenarios available.
+There are three testing scenarios available.
 
 ### `default`
 
@@ -60,6 +60,10 @@ It first runs the same container image with none of the role's configuration, to
 - the port, base URL, session cookie attribute, log level, update-check setting and timezone qui is running with are the ones the role rendered into its env file — all of them deliberately different from what qui picks for itself;
 - an API key created over the API is accepted where a forged one was refused, and exists as a row in the SQLite file at the host path the role bind-mounts;
 - the service does not restart during a window longer than the unit's `RestartSec`.
+
+### `default-stale-container`
+
+Tests that qui is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
 
 ### `qbittorrent`
 
@@ -78,6 +82,7 @@ By default it is configured to run the scenarios on Ubuntu 26.04.
 
 ```bash
 molecule test --scenario-name default
+molecule test --scenario-name default-stale-container
 molecule test --scenario-name qbittorrent
 ```
 
