@@ -298,67 +298,76 @@
         # The instance is unclaimed, and setup closes behind us
         # ------------------------------------------------------------------
 
-        # This is the state a freshly installed instance is left in, and the reason
-        # docs/configuring-qui.md tells operators to create their account at once (or
-        # before starting the service): the call below needs no credential whatsoever.
-        - name: Ask qui whether it can still be claimed
-          ansible.builtin.uri:
-            url: "{{ qui_verify_base_url }}/api/auth/check-setup"
-            status_code: [200]
-          register: qui_setup_open
+        # A verification that runs again later in the same playbook run, as the
+        # stale-container scenario's does, finds qui claimed by the first one.
+        - name: Claim qui, unless an earlier verification in this playbook run did
+          when: not qui_molecule_setup_completed | default(false)
+          block:
+            # This is the state a freshly installed instance is left in, and the reason
+            # docs/configuring-qui.md tells operators to create their account at once (or
+            # before starting the service): the call below needs no credential whatsoever.
+            - name: Ask qui whether it can still be claimed
+              ansible.builtin.uri:
+                url: "{{ qui_verify_base_url }}/api/auth/check-setup"
+                status_code: [200]
+              register: qui_setup_open
 
-        # Until then, qui serves nothing else out of its API - not even a refusal
-        # that would depend on credentials.
-        - name: Ask qui for its instances before it has been set up
-          ansible.builtin.uri:
-            url: "{{ qui_verify_base_url }}/api/instances"
-            status_code: [428]
-          register: qui_unclaimed_instances
+            # Until then, qui serves nothing else out of its API - not even a refusal
+            # that would depend on credentials.
+            - name: Ask qui for its instances before it has been set up
+              ansible.builtin.uri:
+                url: "{{ qui_verify_base_url }}/api/instances"
+                status_code: [428]
+              register: qui_unclaimed_instances
 
-        - name: Claim the qui the role installed
-          ansible.builtin.uri:
-            url: "{{ qui_verify_base_url }}/api/auth/setup"
-            method: POST
-            body_format: json
-            body:
-              username: "{{ qui_molecule_admin_username }}"
-              password: "{{ qui_molecule_admin_password }}"
-            status_code: [201]
-          register: qui_setup
+            - name: Claim the qui the role installed
+              ansible.builtin.uri:
+                url: "{{ qui_verify_base_url }}/api/auth/setup"
+                method: POST
+                body_format: json
+                body:
+                  username: "{{ qui_molecule_admin_username }}"
+                  password: "{{ qui_molecule_admin_password }}"
+                status_code: [201]
+              register: qui_setup
 
-        - name: Ask qui whether it can still be claimed a second time
-          ansible.builtin.uri:
-            url: "{{ qui_verify_base_url }}/api/auth/check-setup"
-            status_code: [200]
-          register: qui_setup_closed
+            - name: Ask qui whether it can still be claimed a second time
+              ansible.builtin.uri:
+                url: "{{ qui_verify_base_url }}/api/auth/check-setup"
+                status_code: [200]
+              register: qui_setup_closed
 
-        - name: Try to claim the qui the role installed a second time
-          ansible.builtin.uri:
-            url: "{{ qui_verify_base_url }}/api/auth/setup"
-            method: POST
-            body_format: json
-            body:
-              username: not-{{ qui_molecule_admin_username }}
-              password: not-{{ qui_molecule_admin_password }}
-            status_code: [400]
-          register: qui_setup_again
+            - name: Try to claim the qui the role installed a second time
+              ansible.builtin.uri:
+                url: "{{ qui_verify_base_url }}/api/auth/setup"
+                method: POST
+                body_format: json
+                body:
+                  username: not-{{ qui_molecule_admin_username }}
+                  password: not-{{ qui_molecule_admin_password }}
+                status_code: [400]
+              register: qui_setup_again
 
-        - name: Assert qui can be set up exactly once
-          ansible.builtin.assert:
-            that:
-              - qui_setup_open.json.setupRequired
-              - qui_unclaimed_instances.json.setup_required
-              - qui_setup.json.user.username == qui_molecule_admin_username
-              - not qui_setup_closed.json.setupRequired
-              - qui_setup_again.json.error == 'Setup already completed'
-            fail_msg: >-
-              Setup did not behave as documented: before={{ qui_setup_open.json | default('no response') }},
-              create={{ qui_setup.json | default('no response') }},
-              afterwards={{ qui_setup_closed.json | default('no response') }},
-              again={{ qui_setup_again.json | default('no response') }}
-            success_msg: >-
-              A freshly installed qui serves nothing but its setup (428), accepts an
-              unauthenticated setup call, creates the account, and then refuses further ones
+            - name: Assert qui can be set up exactly once
+              ansible.builtin.assert:
+                that:
+                  - qui_setup_open.json.setupRequired
+                  - qui_unclaimed_instances.json.setup_required
+                  - qui_setup.json.user.username == qui_molecule_admin_username
+                  - not qui_setup_closed.json.setupRequired
+                  - qui_setup_again.json.error == 'Setup already completed'
+                fail_msg: >-
+                  Setup did not behave as documented: before={{ qui_setup_open.json | default('no response') }},
+                  create={{ qui_setup.json | default('no response') }},
+                  afterwards={{ qui_setup_closed.json | default('no response') }},
+                  again={{ qui_setup_again.json | default('no response') }}
+                success_msg: >-
+                  A freshly installed qui serves nothing but its setup (428), accepts an
+                  unauthenticated setup call, creates the account, and then refuses further ones
+
+            - name: Record that qui was claimed
+              ansible.builtin.set_fact:
+                qui_molecule_setup_completed: true
 
         # ------------------------------------------------------------------
         # Everything without a credential is turned away
@@ -756,7 +765,7 @@
               - "qui Docker health: {{ qui_docker_health }} via {{ qui_container.Config.Healthcheck.Test | last }}"
               - "qui unconfigured image: port {{ qui_stock_info.json.port }}, base URL {{ qui_stock_info.json.baseUrl }}, update checks {{ qui_stock_info.json.checkForUpdates }}, claimable {{ qui_stock_check_setup.json.setupRequired }}"
               - "qui refusals: anonymous {{ qui_anonymous_instances.status }}, forged session {{ qui_forged_session.status }}, forged API key {{ qui_forged_api_key.status }}, forged proxy key {{ qui_forged_proxy_key.status }}, wrong password {{ qui_bad_login.status }}, root {{ qui_root.status }}"
-              - "qui setup: required {{ qui_setup_open.json.setupRequired }} before, {{ qui_setup_closed.json.setupRequired }} after"
+              - "qui setup: {% if qui_setup_open is skipped %}claimed by an earlier verification in this playbook run{% else %}required {{ qui_setup_open.json.setupRequired }} before, {{ qui_setup_closed.json.setupRequired }} after{% endif %}"
               - "qui configuration: port {{ qui_info.json.port }}, base URL {{ qui_info.json.baseUrl }}, update checks {{ qui_info.json.checkForUpdates }}"
               - "qui sqlite ({{ qui_molecule_data_path }}/qui.db): {{ qui_sqlite_facts }}"
 
