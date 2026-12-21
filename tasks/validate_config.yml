@@ -13,6 +13,8 @@
   when: "lookup('ansible.builtin.varnames', ('^' + item.old + '$'), wantlist=True) | length > 0"
   with_items:
     - { "old": "qui_arch", "new": "qui_architecture" }
+    - { "old": "qui_http_header_xss_protection", "new": "<removed> (deprecated; use qui_http_header_content_security_policy instead)" }
+    - { "old": "qui_floc_optout_enabled", "new": "<removed> (FLoC opt-out setting is obsolete)" }
 
 - name: Fail if required qui settings not defined
   ansible.builtin.fail:
