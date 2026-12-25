@@ -7,12 +7,13 @@ dependency:
   name: shell
   # Use only the versions pinned in requirements.yml, never other local copies.
   # The role itself is linked in, so that Ansible finds it by name.
+  # Molecule empties its own directory after each test, so they are kept in var/ to be cached.
   command: >-
     agru
     -r "${MOLECULE_SCENARIO_DIRECTORY}/requirements.yml"
-    -p "${MOLECULE_EPHEMERAL_DIRECTORY}/roles"
-    -cp "${MOLECULE_EPHEMERAL_DIRECTORY}/collections"
-    && ln -sfn "${MOLECULE_PROJECT_DIRECTORY}" "${MOLECULE_EPHEMERAL_DIRECTORY}/roles/"
+    -p "${MOLECULE_PROJECT_DIRECTORY}/var/molecule/${MOLECULE_SCENARIO_NAME}/roles"
+    -cp "${MOLECULE_PROJECT_DIRECTORY}/var/molecule/${MOLECULE_SCENARIO_NAME}/collections"
+    && ln -sfn "${MOLECULE_PROJECT_DIRECTORY}" "${MOLECULE_PROJECT_DIRECTORY}/var/molecule/${MOLECULE_SCENARIO_NAME}/roles/"
 driver:
   name: docker
 platforms:
@@ -116,7 +117,7 @@ provisioner:
             value: '"@ByteArray(bW9sZWN1bGUtcWJ0LXNsdA==:mIHTduTrXZH1afEALerFUIn6LxTxOUGNDUUtd6lGoZ+SxONzR9juFlN+iK9Jj4hJ4rrVFaYFyEes80hNw7lmuA==)"'
   env:
     # Workaround for https://github.com/ansible/molecule/issues/4391
-    ANSIBLE_COLLECTIONS_PATH: ${MOLECULE_EPHEMERAL_DIRECTORY}/collections
-    ANSIBLE_ROLES_PATH: ${MOLECULE_EPHEMERAL_DIRECTORY}/roles
+    ANSIBLE_COLLECTIONS_PATH: ${MOLECULE_PROJECT_DIRECTORY}/var/molecule/${MOLECULE_SCENARIO_NAME}/collections
+    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/var/molecule/${MOLECULE_SCENARIO_NAME}/roles
 verifier:
   name: ansible
