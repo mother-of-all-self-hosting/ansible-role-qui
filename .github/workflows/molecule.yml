@@ -71,6 +71,12 @@ jobs:
         working-directory: qui
         run: pip install -r molecule/requirements.txt
 
+      - name: Install agru
+        uses: jdx/mise-action@v5.7.0
+        with:
+          working_directory: qui
+          install_args: github:etkecc/agru
+
       # The runner ships AppArmor profiles for individual programs (wg-quick, mosquitto, ...),
       # which attach by path.
       # Docker inside the Molecule instance cannot confine its containers with AppArmor,
