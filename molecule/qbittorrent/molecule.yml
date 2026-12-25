@@ -8,13 +8,10 @@ dependency:
   # Use only the versions pinned in requirements.yml, never other local copies.
   # The role itself is linked in, so that Ansible finds it by name.
   command: >-
-    ansible-galaxy role install --force
+    agru
     -r "${MOLECULE_SCENARIO_DIRECTORY}/requirements.yml"
     -p "${MOLECULE_EPHEMERAL_DIRECTORY}/roles"
-    && ansible-galaxy collection install
-    -r "${MOLECULE_SCENARIO_DIRECTORY}/requirements.yml"
-    -p "${MOLECULE_EPHEMERAL_DIRECTORY}/collections"
-    && mkdir -p "${MOLECULE_EPHEMERAL_DIRECTORY}/roles"
+    -cp "${MOLECULE_EPHEMERAL_DIRECTORY}/collections"
     && ln -sfn "${MOLECULE_PROJECT_DIRECTORY}" "${MOLECULE_EPHEMERAL_DIRECTORY}/roles/"
 driver:
   name: docker
