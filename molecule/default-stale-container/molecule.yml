@@ -6,10 +6,14 @@
 
 ---
 dependency:
-  name: galaxy
-  options:
-    requirements-file: requirements.yml
-    force: true
+  name: shell
+  command: >-
+    agru
+    -r "${MOLECULE_SCENARIO_DIRECTORY}/requirements.yml"
+    -p ~/.ansible/roles
+    -cp ~/.ansible/collections
+    && mkdir -p "${MOLECULE_PROJECT_DIRECTORY}/var/molecule/roles"
+    && ln -sfn "${MOLECULE_PROJECT_DIRECTORY}" "${MOLECULE_PROJECT_DIRECTORY}/var/molecule/roles/"
 driver:
   name: docker
 platforms:
@@ -100,6 +104,7 @@ provisioner:
           QUI__CHECK_FOR_UPDATES=false
   env:
     # Workaround for https://github.com/ansible/molecule/issues/4391
-    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/..:/.ansible/roles:/usr/share/ansible/roles:/etc/ansible/roles:~/.ansible/roles
+    ANSIBLE_COLLECTIONS_PATH: ~/.ansible/collections
+    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/var/molecule/roles:~/.ansible/roles
 verifier:
   name: ansible

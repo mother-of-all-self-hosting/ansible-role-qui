@@ -3,4 +3,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 [tools]
+"github:etkecc/agru" = "0.4.1"
 prek = "0.6.1"
