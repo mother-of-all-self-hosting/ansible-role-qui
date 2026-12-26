@@ -80,7 +80,9 @@ jobs:
       - name: Cache Ansible roles and collections
         uses: actions/cache@v6.1.0
         with:
-          path: qui/var/molecule/${{ matrix.scenario }}
+          path: |
+            ~/.ansible/collections
+            ~/.ansible/roles
           key: ansible-${{ matrix.scenario }}-${{ hashFiles(format('qui/molecule/{0}/requirements.yml', matrix.scenario)) }}
 
       # The runner ships AppArmor profiles for individual programs (wg-quick, mosquitto, ...),
