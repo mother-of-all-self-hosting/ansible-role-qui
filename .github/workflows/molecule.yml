@@ -77,13 +77,11 @@ jobs:
           working_directory: qui
           install_args: github:etkecc/agru
 
-      - name: Cache Ansible roles and collections
+      - name: Cache Ansible roles
         uses: actions/cache@v6.1.0
         with:
-          path: |
-            ~/.ansible/collections
-            ~/.ansible/roles
-          key: ansible-${{ matrix.scenario }}-${{ hashFiles(format('qui/molecule/{0}/requirements.yml', matrix.scenario)) }}
+          path: ~/.ansible/roles
+          key: ansible-roles-${{ matrix.scenario }}-${{ hashFiles(format('qui/molecule/{0}/requirements.yml', matrix.scenario)) }}
 
       # The runner ships AppArmor profiles for individual programs (wg-quick, mosquitto, ...),
       # which attach by path.
